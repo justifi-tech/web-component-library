@@ -1,0 +1,6 @@
+# Docusaurus
+.docusaurus/
+build/
+
+# Misc
+.DS_Store

@@ -35,5 +35,10 @@
     "packages/*",
     "docs"
   ],
-  "packageManager": "pnpm@10.6.5"
+  "packageManager": "pnpm@10.6.5",
+  "pnpm": {
+    "overrides": {
+      "webpack": "5.98.0"
+    }
+  }
 }
