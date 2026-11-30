@@ -15,9 +15,14 @@
     "@docusaurus/core": "3.9.2",
     "@docusaurus/preset-classic": "3.9.2",
     "@justifi/webcomponents": "workspace:*",
+    "markdown-table": "^3.0.4",
+    "miragejs": "^0.1.48",
     "prism-react-renderer": "^2.3.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "react-markdown": "^10.1.0",
+    "react-syntax-highlighter": "^16.1.1",
+    "remark-gfm": "^4.0.0"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.9.2",
