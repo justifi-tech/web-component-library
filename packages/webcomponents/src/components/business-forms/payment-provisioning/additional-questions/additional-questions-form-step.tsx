@@ -63,9 +63,6 @@ export class AdditionalQuestionsFormStep {
   componentWillLoad() {
     this.initializeApi();
     this.formController = new FormController(additionalQuestionsSchema(this.allowOptionalFields));
-    // Fetch before the first render, like every other step. Fetching in
-    // componentDidLoad paints an interactive, empty form for a frame; anything
-    // typed into it is thrown away when the response swaps the form out.
     this.getBusiness && this.getData();
   }
 
