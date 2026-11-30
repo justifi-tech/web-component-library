@@ -41,8 +41,16 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      # --ignore-scripts skips the root postinstall, which is
+      # `playwright install chromium` — a browser this job never opens. It is not an
+      # optimisation: ubuntu-latest is now 26.04, the lockfile pins Playwright 1.58.2,
+      # and 1.58.2 refuses with `does not support chromium on ubuntu26.04-x64`. The
+      # other workflows survive that only because pnpm 8 ignores the v9 lockfile and
+      # re-resolves ^1.58.1 to 1.65.1 — so e2e has not been running the version its own
+      # lockfile names, and the first reproducible install is the one that breaks.
+      # Worth a bump of its own; this job just does not need a browser.
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       # `onBrokenLinks: 'throw'` means this is the broken-link check: a link to a
       # page that does not exist fails here rather than 404ing in production.
