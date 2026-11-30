@@ -1,0 +1,56 @@
+# CI for the documentation site. `test.yaml` is filtered to
+# packages/webcomponents/**, so before this a PR touching only docs/ or apps/docs/
+# got no CI at all — including the broken-link check that the whole URL contract
+# rests on. See docs/adr/0001-web-components-docs-url-contract-and-front-door.md.
+name: Docs
+
+on:
+  pull_request:
+    paths:
+      - docs/**
+      - apps/docs/**
+      - package.json # the webpack override the site cannot build without
+      - pnpm-lock.yaml
+      - turbo.json
+      - .github/workflows/docs.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the docs site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # No `version:` on purpose. The other workflows pin pnpm 8.7.5 against a v9
+      # lockfile, so they log `Ignoring not compatible lockfile` and re-resolve from
+      # package.json ranges. That is survivable for a test run and not for this one:
+      # the site needs the exact Docusaurus 3.9.2 tree it was ported against, and the
+      # build dies on a webpack it did not expect. v4 reads `packageManager` from
+      # package.json, so this job uses the same pnpm everyone runs locally.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # `onBrokenLinks: 'throw'` means this is the broken-link check: a link to a
+      # page that does not exist fails here rather than 404ing in production.
+      - name: Build
+        run: pnpm build
+
+      - name: Version-bump machinery tests
+        run: pnpm --filter @repo/docs test
+
+      - name: Typecheck
+        run: pnpm --filter @repo/docs exec tsc --noEmit
