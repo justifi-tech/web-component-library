@@ -2,6 +2,12 @@ import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import { themes as prismThemes } from 'prism-react-renderer';
 
+// The main docs site. Every navbar destination outside /web-components/* lives there and
+// keeps living there after this app takes over its own prefix, so those links have to be
+// absolute — a root-relative `/api-spec` would get this app's baseUrl prepended and point
+// at /web-components/api-spec. Same reasoning as public-docs#4410, pointing the other way.
+const MAIN_DOCS = 'https://docs.justifi.tech';
+
 // nightOwl with its background swapped to match --jf-surface-raised. Carried over from
 // public-docs with the three stylesheets, because it is the same token work: prism is
 // consumed by JS, not CSS, so this has to stay a literal hex rather than a var().
@@ -23,8 +29,12 @@ const darkCodeTheme = {
 //   trailingSlash  -> false
 //   routeBasePath  -> '/', so a page's URL is baseUrl + its slug, nothing in between
 const config: Config = {
-  title: 'JustiFi Web Components',
-  tagline: 'Embeddable payment UI components',
+  // Matches public-docs, because it is the second half of every page title:
+  // "Introduction | JustiFi Documentation". The reader is on one site as far as the
+  // browser tab is concerned, and this app serving a prefix of it does not change that.
+  title: 'JustiFi Documentation',
+  tagline: 'JustiFi - Fintech Infrastructure for Platforms',
+  favicon: 'img/favicon.png',
 
   url: 'https://docs.justifi.tech',
   baseUrl: '/web-components/',
@@ -92,12 +102,70 @@ const config: Config = {
   ],
 
   themeConfig: {
-    // No navbar brand yet, on purpose. Docusaurus links the brand at `baseUrl`, and
-    // `/web-components/` has no page until task 3.11 builds the index — with
-    // `onBrokenLinks: 'throw'` that brand link fails the build on all 46 pages. Chrome
-    // parity is task 3.5; the index is 3.11. Whichever lands first owns this.
+    // The social card. public-docs serves the same image for /web-components/* today.
+    image: 'img/justifi-logo-navy.png',
     navbar: {
-      items: [],
+      // No `title`: public-docs has it commented out and shows the logo alone.
+      logo: {
+        alt: 'JustiFi',
+        src: 'img/justifi-logo-navy.svg',
+        srcDark: 'img/justifi-logo-white.svg',
+        // The brand goes to the docs home, as it does in production today. Without this
+        // Docusaurus points it at `baseUrl`, i.e. /web-components/, which would make the
+        // logo mean something different here than on every other page of the same site.
+        href: `${MAIN_DOCS}/`,
+        target: '_self',
+      },
+      items: [
+        // `to` rather than `href` for the three main-docs links, on purpose. Both render a
+        // plain <a> for an absolute URL, but `href` also makes the theme append the
+        // "opens in new tab" icon — and production has that icon on exactly two items,
+        // Changelog and GitHub. `target: '_self'` undoes the _blank that Docusaurus adds
+        // to any absolute URL; these are the same site to a reader, so they stay in-tab.
+        {
+          to: `${MAIN_DOCS}/gettingStarted`,
+          target: '_self',
+          label: 'Documentation',
+          position: 'left',
+        },
+        {
+          to: `${MAIN_DOCS}/api-spec`,
+          target: '_self',
+          label: 'API Specification',
+          position: 'left',
+        },
+        // The one item that is ours. Active across every page in the sidebar, which is
+        // what production does from the other side of the migration.
+        {
+          type: 'doc',
+          docId: 'introduction',
+          label: 'Web Components',
+          position: 'left',
+        },
+        {
+          to: `${MAIN_DOCS}/ai`,
+          target: '_self',
+          label: 'AI',
+          position: 'left',
+        },
+        {
+          href: 'https://github.com/justifi-tech/web-component-library/blob/main/packages/webcomponents/CHANGELOG.md',
+          label: 'Changelog',
+          position: 'right',
+        },
+        // The version dropdown sits here in production, between Changelog and GitHub.
+        // It needs versioned docs to exist — tasks 3.6 and 3.7.
+        {
+          href: 'https://github.com/justifi-tech',
+          label: 'GitHub',
+          position: 'right',
+        },
+      ],
+    },
+    footer: {
+      style: 'dark',
+      // public-docs has every link column commented out; the copyright is the footer.
+      copyright: `Copyright © ${new Date().getFullYear()} JustiFi Technologies, Inc.`,
     },
     // Matches public-docs exactly. The scaffold had `respectPrefersColorScheme: true`
     // and no default, which rendered the site light on a light OS while production
