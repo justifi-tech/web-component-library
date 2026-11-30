@@ -1,0 +1,315 @@
+/* Long-form doc content: prose, headings, tables, admonitions, etc.
+   Scoped to `.markdown` unless a rule is a bare CSS-variable override. */
+
+.markdown {
+  line-height: 1.6;
+}
+
+.markdown > h2 {
+  letter-spacing: -0.02em;
+  margin-top: var(--jf-space-2xl);
+  margin-bottom: var(--jf-space-lg);
+}
+
+.markdown h1:first-child {
+  letter-spacing: -0.02em;
+  margin-bottom: var(--jf-space-lg);
+}
+
+.markdown > h3 {
+  margin-top: var(--jf-space-xl);
+  margin-bottom: var(--jf-space-md);
+}
+
+.markdown > h4,
+.markdown > h5,
+.markdown > h6 {
+  margin-top: var(--jf-space-lg);
+  margin-bottom: var(--jf-space-sm);
+}
+
+.markdown li + li {
+  margin-top: var(--jf-space-xs);
+}
+
+.markdown li > p {
+  margin-top: var(--jf-space-sm);
+}
+
+/* Neither var is re-declared in Infima's dark block, so one :root rule covers both modes. */
+:root {
+  --ifm-blockquote-border-color: var(--jf-border-strong);
+  --ifm-blockquote-color: var(--jf-text-secondary);
+  --ifm-hr-background-color: var(--jf-border-default);
+  --ifm-hr-margin-vertical: var(--jf-space-2xl);
+}
+
+.markdown :not(pre) > code {
+  border: 1px solid var(--jf-border-default);
+  border-radius: var(--jf-radius-sm);
+  font-size: 0.9em;
+}
+
+/* Docusaurus type -> portal variant is a deliberate design choice: note/info -> gold, tip -> success, warning/caution -> warning, danger -> danger. */
+.theme-admonition {
+  --ifm-alert-border-width: 1px;
+  --ifm-alert-border-left-width: 1px; /* removes Infima's fat 5px left bar */
+  --ifm-alert-padding-vertical: var(--jf-space-lg);
+  --ifm-alert-padding-horizontal: var(--jf-space-lg);
+  --ifm-alert-shadow: none;
+  border-radius: var(--jf-radius-md);
+  gap: var(--jf-space-md);
+}
+
+/* Hashed CSS-module class names make heading/content unaddressable by name; use child position instead. */
+.theme-admonition > div:first-child {
+  color: var(--jf-text-primary);
+  font-weight: var(--jf-font-weight-semibold);
+  text-transform: none;
+}
+
+.theme-admonition > div:last-child {
+  color: var(--jf-text-secondary);
+  font-size: var(--jf-font-size-sm);
+}
+
+.theme-admonition-note,
+.theme-admonition-info,
+.theme-admonition-important,
+.theme-admonition-secondary {
+  --ifm-alert-background-color: rgba(255, 160, 0, 0.1);
+  --ifm-alert-border-color: rgba(255, 160, 0, 0.3);
+}
+.theme-admonition-tip,
+.theme-admonition-success {
+  --ifm-alert-background-color: rgba(76, 175, 80, 0.1);
+  --ifm-alert-border-color: rgba(76, 175, 80, 0.3);
+}
+.theme-admonition-warning,
+.theme-admonition-caution {
+  --ifm-alert-background-color: rgba(255, 179, 0, 0.1);
+  --ifm-alert-border-color: rgba(255, 179, 0, 0.3);
+}
+.theme-admonition-danger {
+  --ifm-alert-background-color: rgba(244, 67, 54, 0.1);
+  --ifm-alert-border-color: rgba(244, 67, 54, 0.3);
+}
+
+/* .theme-admonition prefix needed: dev's webpack style-loader injects an equal-specificity CSS-module rule after this file. */
+.theme-admonition.theme-admonition-note svg,
+.theme-admonition.theme-admonition-info svg,
+.theme-admonition.theme-admonition-important svg,
+.theme-admonition.theme-admonition-secondary svg {
+  fill: var(--jf-accent-600);
+}
+.theme-admonition.theme-admonition-tip svg,
+.theme-admonition.theme-admonition-success svg {
+  fill: var(--jf-success);
+}
+.theme-admonition.theme-admonition-warning svg,
+.theme-admonition.theme-admonition-caution svg {
+  fill: var(--jf-warning);
+}
+.theme-admonition.theme-admonition-danger svg {
+  fill: var(--jf-danger);
+}
+
+.markdown table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.markdown table thead tr {
+  background: transparent;
+}
+
+.markdown table th,
+.markdown table td {
+  border: none;
+  border-bottom: 1px solid var(--jf-border-default);
+}
+
+.markdown table th {
+  padding: var(--jf-space-md) var(--jf-space-lg);
+  font-size: var(--jf-font-size-sm);
+  font-weight: var(--jf-font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--jf-tracking-label);
+  color: var(--jf-text-secondary);
+  text-align: left;
+}
+
+.markdown table td {
+  padding: var(--jf-space-md) var(--jf-space-lg);
+  font-size: var(--jf-font-size-base);
+  color: var(--jf-text-primary);
+}
+
+.markdown table tr:nth-child(2n) {
+  background: transparent;
+}
+
+.markdown table tbody tr:hover {
+  background: var(--jf-surface-raised);
+}
+
+/* Web component token roles: keep the Pre-Requisite column on one line. */
+.markdown .wc-token-roles th:nth-child(2),
+.markdown .wc-token-roles td:nth-child(2) {
+  white-space: nowrap;
+}
+
+/* .markdown prefix needed: dev's webpack style-loader injects an equal-specificity theme-classic rule after this file. */
+.markdown .theme-code-block {
+  background: var(--jf-surface-default);
+  border: 1px solid var(--jf-border-default);
+  border-radius: var(--jf-radius-lg);
+  box-shadow: none;
+}
+
+.theme-code-block pre {
+  border-radius: var(--jf-radius-lg);
+}
+
+/* Title bar has no stable class name; it's always the only child div that doesn't wrap the <pre>. */
+.theme-code-block > div:not(:has(pre)) {
+  color: var(--jf-text-secondary);
+  font-size: var(--jf-font-size-sm);
+  border-bottom-color: var(--jf-border-default);
+}
+
+/* The synced Web Components docs package ships its own CodeBlock (third-party, regenerated, gitignored), which renders
+   its theme as inline styles on a bare <pre>, so it can't be fixed at source and needs !important here. :not(.prism-code)
+   excludes real Docusaurus code blocks, which also get an inline style from prism-react-renderer and already sit inside
+   a bordered .theme-code-block. */
+.markdown pre[style]:not(.prism-code) {
+  background: var(--jf-surface-raised) !important;
+  border: 1px solid var(--jf-border-default) !important;
+  border-radius: var(--jf-radius-lg) !important;
+  font-family: var(--jf-font-mono) !important;
+}
+
+.tabs {
+  border-bottom: 1px solid var(--jf-border-default);
+  font-weight: var(--jf-font-weight-medium);
+}
+
+.tabs__item {
+  border-radius: 0;
+  border-bottom-width: 2px;
+  font-size: var(--jf-font-size-base);
+  color: var(--jf-text-secondary);
+}
+
+.tabs__item:hover {
+  color: var(--jf-text-primary);
+  border-bottom-color: var(--jf-border-strong);
+}
+
+/* Docusaurus renders bare <details> through the same .alert classes as admonitions; the details tag wins on specificity. */
+details.alert {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--jf-border-default);
+  padding: 0;
+  box-shadow: none;
+}
+
+details.alert > summary {
+  padding: var(--jf-space-lg) 0;
+  font-size: var(--jf-font-size-base);
+  font-weight: var(--jf-font-weight-medium);
+  color: var(--jf-text-primary);
+  cursor: pointer;
+}
+
+details.alert > summary:hover {
+  color: var(--jf-accent-text);
+}
+
+details.alert > div {
+  color: var(--jf-text-secondary);
+  font-size: var(--jf-font-size-base);
+  padding-bottom: var(--jf-space-lg);
+}
+
+.button {
+  font-weight: var(--jf-font-weight-medium);
+  transition: all var(--jf-duration-normal) var(--jf-ease-out);
+}
+
+.button--primary {
+  background: linear-gradient(
+    to right,
+    var(--jf-accent-600),
+    var(--jf-accent-700)
+  );
+  border-color: transparent;
+  color: var(--jf-text-on-accent);
+  box-shadow: var(--jf-shadow-sm);
+}
+
+.button--primary:hover {
+  background: linear-gradient(
+    to right,
+    var(--jf-accent-700),
+    var(--jf-accent-600)
+  );
+  box-shadow: var(--jf-shadow-md);
+}
+
+.button--secondary {
+  background: var(--jf-surface-default);
+  border-color: var(--jf-border-default);
+  color: var(--jf-text-secondary);
+}
+
+.button--secondary:hover {
+  background: var(--jf-surface-raised);
+  border-color: var(--jf-border-strong);
+}
+
+.button:focus-visible {
+  box-shadow: var(--jf-shadow-focus);
+  outline: none;
+}
+
+.button--sm {
+  padding: 6px var(--jf-space-md);
+  font-size: var(--jf-font-size-sm);
+  border-radius: var(--jf-radius-sm);
+}
+
+.button:not(.button--sm):not(.button--lg) {
+  padding: 9px var(--jf-space-lg);
+  font-size: var(--jf-font-size-base);
+  border-radius: var(--jf-radius-md);
+}
+
+.button--lg {
+  padding: var(--jf-space-md) var(--jf-space-xl);
+  font-size: var(--jf-font-size-md);
+  border-radius: var(--jf-radius-md);
+}
+
+.theme-doc-version-badge {
+  background: var(--jf-surface-raised);
+  color: var(--jf-text-secondary);
+  border: 1px solid var(--jf-border-default);
+  border-radius: var(--jf-radius-full);
+  font-size: var(--jf-font-size-sm);
+  font-weight: var(--jf-font-weight-medium);
+}
+
+.markdown img {
+  border-radius: var(--jf-radius-lg);
+  border: 1px solid var(--jf-border-default);
+}
+
+/* Diagram already has its own baked-in gold frame on an opaque background;
+   a second border/radius on top clips its square corners oddly. */
+.markdown img[src*="infrastructure-diagram"] {
+  border: none;
+  border-radius: 0;
+}
