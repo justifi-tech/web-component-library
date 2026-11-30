@@ -5,11 +5,10 @@ import * as configStateModule from '../config-state';
 const { configState } = configStateModule;
 
 // setupTests.js bakes production defaults, so these specs run as a production
-// build unless a test swaps the global.
+// build — which is what every published bundle is.
 const STAGING_IFRAME = 'https://components.justifi-staging.com';
 const STAGING_API = 'https://wc-proxy.justifi-staging.com';
 const LOCAL_IFRAME = 'http://localhost:3003';
-const LOCAL_API = 'http://localhost:3000';
 const EVIL = 'https://evil.example';
 
 describe('justifi-config-provider', () => {
@@ -44,45 +43,20 @@ describe('justifi-config-provider', () => {
       expect(configState.iframeOrigin).toBe(LOCAL_IFRAME);
       expect(consoleSpy).not.toHaveBeenCalled();
     });
-  });
 
-  describe('staging follows the build tier', () => {
-    const swapBuildDefaults = (iframe: string, api: string) => {
-      const previous = { iframe: IFRAME_ORIGIN, api: PROXY_API_ORIGIN };
-      (global as any).IFRAME_ORIGIN = iframe;
-      (global as any).PROXY_API_ORIGIN = api;
-      return () => {
-        (global as any).IFRAME_ORIGIN = previous.iframe;
-        (global as any).PROXY_API_ORIGIN = previous.api;
-      };
-    };
-
-    // The build defaults are localhost, not the staging values under test, so
-    // the values have to clear the allowlist rather than match the fallback.
-    it('accepts staging origins when the build itself is non-production', async () => {
-      const restore = swapBuildDefaults(LOCAL_IFRAME, LOCAL_API);
-
-      try {
-        await render(
-          `<justifi-config-provider iframe-origin="${STAGING_IFRAME}" api-origin="${STAGING_API}"></justifi-config-provider>`,
-        );
-
-        expect(configState.iframeOrigin).toBe(STAGING_IFRAME);
-        expect(configState.apiOrigin).toBe(STAGING_API);
-        expect(consoleSpy).not.toHaveBeenCalled();
-      } finally {
-        restore();
-      }
-    });
-
-    it('refuses staging origins in a production build', async () => {
+    // The published bundle is built with production defaults, and the staging
+    // deployments of customer-admin-fe and justifi-portal install that same
+    // artifact and switch tier through these attributes. Refusing this pair
+    // would point staging pages at production hosted fields and the production
+    // API, silently.
+    it('accepts staging origins even though the build default is production', async () => {
       await render(
         `<justifi-config-provider iframe-origin="${STAGING_IFRAME}" api-origin="${STAGING_API}"></justifi-config-provider>`,
       );
 
-      expect(configState.iframeOrigin).toBe(IFRAME_ORIGIN);
-      expect(configState.apiOrigin).toBe(PROXY_API_ORIGIN);
-      expect(consoleSpy).toHaveBeenCalledTimes(2);
+      expect(configState.iframeOrigin).toBe(STAGING_IFRAME);
+      expect(configState.apiOrigin).toBe(STAGING_API);
+      expect(consoleSpy).not.toHaveBeenCalled();
     });
   });
 

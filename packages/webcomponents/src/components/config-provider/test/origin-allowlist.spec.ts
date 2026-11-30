@@ -1,62 +1,28 @@
 import { isAllowedOrigin, resolveOrigin } from '../origin-allowlist';
 
-// Which tier the bundle was built for is read off its own baked default.
+// Production build defaults; the allowlist does not vary by build tier, these
+// are only here as the `fallback` a refused value falls back to.
 const PROD_BUILD = 'https://components.justifi.ai';
-const STAGING_BUILD = 'https://components.justifi-staging.com';
-const LOCAL_BUILD = 'http://localhost:3003';
 
 describe('isAllowedOrigin', () => {
-  describe('accepted in every build', () => {
+  describe('accepted', () => {
     it.each([
       ['https://components.justifi.ai', 'production iframe host'],
       ['https://wc-proxy.justifi.ai', 'production api proxy'],
       ['https://api.justifi.ai', 'production api'],
+      ['https://components.justifi-staging.com', 'staging iframe host'],
+      ['https://wc-proxy.justifi-staging.com', 'staging api proxy'],
+      ['https://api.justifi-staging.com', 'staging api'],
       ['http://localhost:3003', 'localhost over http, any port'],
       ['https://localhost:3003', 'localhost over https'],
       ['http://127.0.0.1:3003', 'IPv4 loopback'],
       ['http://[::1]:3003', 'IPv6 loopback'],
     ])('accepts %s (%s)', (origin) => {
-      expect(isAllowedOrigin(origin, PROD_BUILD)).toBe(true);
-      expect(isAllowedOrigin(origin, STAGING_BUILD)).toBe(true);
-      expect(isAllowedOrigin(origin, LOCAL_BUILD)).toBe(true);
+      expect(isAllowedOrigin(origin)).toBe(true);
     });
   });
 
-  describe('staging hosts follow the build tier', () => {
-    const STAGING = [
-      ['https://components.justifi-staging.com', 'staging iframe host'],
-      ['https://wc-proxy.justifi-staging.com', 'staging api proxy'],
-      ['https://api.justifi-staging.com', 'staging api'],
-    ];
-
-    it.each(STAGING)('accepts %s (%s) in a staging build', (origin) => {
-      expect(isAllowedOrigin(origin, STAGING_BUILD)).toBe(true);
-    });
-
-    it.each(STAGING)('accepts %s (%s) in a localhost build', (origin) => {
-      expect(isAllowedOrigin(origin, LOCAL_BUILD)).toBe(true);
-    });
-
-    it.each(STAGING)('rejects %s (%s) in a production build', (origin) => {
-      expect(isAllowedOrigin(origin, PROD_BUILD)).toBe(false);
-    });
-
-    const UNUSABLE_BUILD_DEFAULTS: [unknown, string][] = [
-      [undefined, 'unset build default'],
-      ['', 'empty build default'],
-      ['not-a-url', 'malformed build default'],
-      ['https://evil.example', 'foreign build default'],
-      [42, 'non-string build default'],
-    ];
-
-    it.each(UNUSABLE_BUILD_DEFAULTS)('rejects staging when the build default is %p (%s)', (buildDefault) => {
-      expect(
-        isAllowedOrigin('https://components.justifi-staging.com', buildDefault),
-      ).toBe(false);
-    });
-  });
-
-  describe('rejected in every build', () => {
+  describe('rejected', () => {
     it.each([
       ['https://evil.example', 'foreign host'],
       ['https://justifi.ai', 'the apex itself is not a service host'],
@@ -81,8 +47,7 @@ describe('isAllowedOrigin', () => {
       ['components.justifi.ai', 'no scheme'],
       ['', 'empty string'],
     ])('rejects %s (%s)', (origin) => {
-      expect(isAllowedOrigin(origin, PROD_BUILD)).toBe(false);
-      expect(isAllowedOrigin(origin, STAGING_BUILD)).toBe(false);
+      expect(isAllowedOrigin(origin)).toBe(false);
     });
 
     it.each([
@@ -94,8 +59,7 @@ describe('isAllowedOrigin', () => {
       ['https://components.justifi.ai ', 'trailing whitespace'],
       ['http://127.1', 'shorthand loopback that URL normalizes'],
     ])('rejects non-canonical %s (%s) even on an allowed host', (origin) => {
-      expect(isAllowedOrigin(origin, PROD_BUILD)).toBe(false);
-      expect(isAllowedOrigin(origin, STAGING_BUILD)).toBe(false);
+      expect(isAllowedOrigin(origin)).toBe(false);
     });
 
     it.each([
@@ -105,7 +69,7 @@ describe('isAllowedOrigin', () => {
       [{ href: 'https://components.justifi.ai' }, 'object'],
       [Object.create(null), 'object without a prototype'],
     ])('rejects non-string %p (%s)', (value) => {
-      expect(isAllowedOrigin(value, STAGING_BUILD)).toBe(false);
+      expect(isAllowedOrigin(value)).toBe(false);
     });
   });
 });
@@ -127,23 +91,8 @@ describe('resolveOrigin', () => {
     'http://localhost:3003',
     'http://[::1]:3003',
   ])('returns an accepted value byte-identical: %s', (origin) => {
-    expect(resolveOrigin('iframe-origin', origin, STAGING_BUILD)).toBe(origin);
+    expect(resolveOrigin('iframe-origin', origin, PROD_BUILD)).toBe(origin);
     expect(consoleSpy).not.toHaveBeenCalled();
-  });
-
-  it('still accepts a localhost override in a production build', () => {
-    expect(resolveOrigin('iframe-origin', 'http://localhost:3003', PROD_BUILD)).toBe(
-      'http://localhost:3003',
-    );
-    expect(consoleSpy).not.toHaveBeenCalled();
-  });
-
-  it('refuses a staging override in a production build and says why', () => {
-    const result = resolveOrigin('iframe-origin', STAGING_BUILD, PROD_BUILD);
-
-    expect(result).toBe(PROD_BUILD);
-    expect(consoleSpy).toHaveBeenCalledTimes(1);
-    expect(String(consoleSpy.mock.calls[0][0])).toContain('non-production build');
   });
 
   it('returns the fallback silently when no value was provided', () => {
