@@ -77,10 +77,11 @@ docs package's `files` field is an allowlist whose only root-level glob is `*.md
 `.md` file is not published to npm and therefore cannot reach the live site through the
 old `public-docs` pipeline before the migration lands. Task 3.11 refines its content.
 
-It is not optional. Docusaurus's theme renders the navbar brand as
-`<Link to={useBaseUrl(logo?.href || '/')}>` unconditionally — configuring no logo and no
-title does not remove it — so every page links to `/web-components/`. With
-`onBrokenLinks: 'throw'` and no page there, all 46 pages fail the build.
+It arrived because the navbar brand needed a target: Docusaurus renders it as
+`<Link to={useBaseUrl(logo?.href || '/')}>` unconditionally, so with no `logo.href` every
+page linked to `/web-components/`, and `onBrokenLinks: 'throw'` failed all 46 of them. The
+chrome port gave the brand its real destination — the docs home, as in production — so
+that is no longer what holds the index up. The sidebar still links to it from every page.
 
 ## Styling
 
@@ -101,9 +102,36 @@ up without them:
   literal hex. Prism is consumed by JS, not CSS, so it cannot read the token as a
   `var()`. Without it the code blocks are the stock purple and nothing else matches.
 
+## Chrome
+
+The navbar and footer are ported from public-docs so the seam does not show: a reader
+crossing from `/api-spec` into `/web-components/` should not be able to tell that a
+different app answered. `src/css/chrome.css` already styles both; this is the markup it
+was waiting for.
+
+`static/img/` holds byte-identical copies of public-docs' two logo SVGs, its favicon and
+its social card. `title` is `'JustiFi Documentation'` for the same reason — it is the
+second half of every page title, and the tab should not rename itself mid-site.
+
+Three navbar destinations stay in public-docs and always will: `gettingStarted`,
+`api-spec` and `ai`. They are written as **absolute** URLs, because a root-relative
+`/api-spec` would collect this app's `baseUrl` and point at `/web-components/api-spec` —
+the mirror image of what public-docs#4410 had to fix going the other way. Two details
+follow from that, and both are deliberate:
+
+- **`to:`, not `href:`.** Either renders a plain `<a>` for an absolute URL, but `href`
+  also makes the theme append its "opens in new tab" icon. Production shows that icon on
+  exactly two items, Changelog and GitHub, which is why those two keep `href`.
+- **`target: '_self'`.** Docusaurus adds `target="_blank"` to any absolute URL. These are
+  the same site to a reader, so the override puts them back in the same tab.
+
+Verified against production by screenshotting `nav.navbar` and `footer.footer` on both:
+the footer PNGs are byte-identical, and the navbars differ only by the version dropdown.
+Normalising the built markup (build-local CSS-module hashes, absolute vs root-relative
+links) leaves the same single difference plus React's attribute order.
+
 ## What is still a placeholder
 
-- No navbar — the brand link needs chrome parity (task 3.5) to be worth configuring.
-  That also brings the logo, the nav items, the version dropdown and the footer.
-- No version badge above the page title — that comes with the version snapshots (3.6)
-  and the version-bump machinery (3.7).
+- No version dropdown in the navbar — it sits between Changelog and GitHub in production
+  and needs versioned docs, which are tasks 3.6 and 3.7.
+- No version badge above the page title — same two tasks.
