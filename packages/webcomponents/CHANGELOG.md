@@ -1,5 +1,141 @@
 ### Changelog
 
+## 6.17.0
+
+### Minor Changes
+
+- a8df993: `justifi-config-provider` now accepts `iframe-origin` and `api-origin` only as a canonical origin (`scheme://host[:port]`, no path, no trailing slash) on a JustiFi host: `components.`, `wc-proxy.` or `api.` on `justifi.ai` or `justifi-staging.com` over https, or a loopback host (`localhost`, `127.0.0.1`, `[::1]`, http or https, any port). Any other value is ignored with a `console.error` naming the value and the fallback, and the build default is used.
+
+  Why: a script running on the host page could redirect every hosted field, and every API call carrying the auth token, to a host it controls just by injecting the provider element. This closes that declarative lever; it does not (and cannot) stop same-page JavaScript that patches the SDK directly — the iframe origin boundary is what protects card data from the page. Hosts are listed explicitly rather than as `*.justifi.ai` so a forgotten subdomain can never serve fake card fields.
+
+  Staging hosts are accepted by every build, including the published production one. There is one published bundle, built from the production `IFRAME_ORIGIN` / `PROXY_API_ORIGIN`, and the staging deployments of the consuming apps install that same artifact and switch tier at runtime through these two props. Refusing staging there would point staging pages at production hosted fields and the production API.
+
+  Visible change: tunnel or LAN URLs (`https://*.ngrok.io`, `http://192.168.x.x`, `host.docker.internal`), merchant-run reverse proxies, and non-canonical forms such as a trailing slash are no longer accepted through the attribute. For tunnel or LAN testing set `IFRAME_ORIGIN` / `PROXY_API_ORIGIN` in `.env` at build time instead. Local-dev and staging overrides keep working unchanged.
+
+- 0ddf483: Stop internal component events from reaching the merchant's page.
+
+  Components use custom events to talk to each other — form controls reporting
+  input, form steps reporting loading, a popper telling its tooltip to open. Every
+  one of those was declared with Stencil's defaults (`bubbles: true, composed:
+true`), so it escaped the shadow root and landed on the host page as de-facto
+  API nobody documented or intended.
+
+  Those events are now declared `bubbles: false, composed: false` and renamed to
+  kebab-case: `formControlInput` → `form-control-input`, `formLoading` →
+  `form-loading`, `showEvent`/`hideEvent` → `popper-show`/`popper-hide`, and so on.
+  Each one is delivered straight to the element that needs it instead of bubbling.
+
+  **No documented event changed.** `error-event`, `click-event`, `submit-event`,
+  `complete-form-step-event`, `record-click-event`, `checkout-changed`, the Plaid
+  and wallet events and the rest of the public surface keep their names and keep
+  bubbling, including through `<justifi-modular-checkout>` exactly as documented.
+  Nothing was removed.
+
+  This is `minor` rather than `patch` because an integration listening for one of
+  the internal events — none of which were ever documented — will stop receiving
+  it.
+
+  Also fixes a real bug along the way: `form-control-tooltip` and
+  `table-filters-menu` both listened for a bare `showEvent` on their host, so any
+  popper anywhere beneath them could open an unrelated tooltip.
+
+- 9bd9660: Removed `mask-card-number` from `justifi-modular-checkout`. Set it on `<justifi-card-form>` instead, which is where the field lives and which you already write yourself inside the wrapper — the wrapper never rendered a card form, it only looked for yours, so the attribute was a second way to say the same thing. `checkoutStore.maskCardNumber` goes with it.
+
+  Unchanged: `mask-card-number` on `justifi-card-form`, `justifi-tokenize-payment-method` and `justifi-checkout`, which render the card form internally and so still need it.
+
+- 250b79c: Replace internal component events with callback props.
+
+  The events components used to talk to their own parents were contained in the
+  previous change, but they were still DOM events: a name to keep unique, a
+  payload wrapped in `CustomEvent.detail`, and a listener on the other side. For
+  a child a parent renders itself, a plain callback prop says the same thing
+  with less machinery — and the repo already worked that way elsewhere
+  (`inputHandler`, `clickHandler`, `removeOwner`, `handleFormLoading`).
+
+  Converted, with the prop in brackets: `form-loading` (`loadingHandler`),
+  `form-completed` (`completeHandler`), `owner-submitted` (`submitHandler`),
+  `popper-show` / `popper-hide` (`showHandler` / `hideHandler`), `radio-click`
+  (`radioClickHandler`), `checkbox-changed` (`changeHandler`), `file-selected`
+  (`fileSelectHandler`), `selected-quantity-change` (`quantityChangeHandler`).
+
+  Deleted outright: `form-control-input` and `form-control-blur`. Every form
+  control already called its `inputHandler` prop with the same data on the same
+  line, and `form-control-blur` had no listener anywhere. The three places that
+  did use the input event were all on `<form-control-date>`, which gains a
+  `dateChangeHandler` prop for them.
+
+  `iframe-loaded` stays an event. Its consumers depend on `{ once: true }` and
+  an `AbortController` signal to dedupe a repeat-firing emit and cancel stale
+  watches, which is a rewrite of the hosted-field load path rather than a swap.
+
+  Two of these sat on `justifi-` prefixed shadow components —
+  `justifi-radio-list-item` and `justifi-save-new-payment-method` — so their
+  events were technically reachable from a merchant's page even though neither
+  is documented and `checkbox-changed` had no listener at all. They are internal
+  primitives and are now props like the rest.
+
+- 17ed450: Emit `justifi-payment-method-selected` from every payment method option.
+
+  Only two components reported a selection: `justifi-sezzle-payment-method` and
+  the (unrendered) `justifi-saved-payment-method`. Picking a new card, a new bank
+  account, a saved method inside modular checkout, Apple Pay, Google Pay, PayPal
+  or Venmo reported nothing, and `justifi-plaid-payment-method` declared the
+  event but never emitted it — so a merchant tracking which method a shopper
+  chose simply went quiet for most of the checkout.
+
+  All eight options now emit it when clicked, with one payload shape everywhere:
+  `{ type, id? }`, matching `checkoutStore.selectedPaymentMethod`. `type` is the
+  `PAYMENT_METHODS` value; `id` carries the token when a saved method was picked.
+
+  Nothing changes for anyone listening on the deprecated
+  `paymentMethodOptionSelected`. The two components that fired it still fire it,
+  with the payload they always had — Sezzle's bare `'sezzle'` string, and
+  `justifi-saved-payment-method`'s whole option object. The six that never fired
+  it don't start: for those, `justifi-payment-method-selected` is the only name,
+  with no deprecated twin to retire later. `justifi-plaid-payment-method` had
+  declared the deprecated emitter without ever firing it; that declaration is
+  gone.
+
+  For the wallets the event fires when the shopper starts the payment (the sheet
+  opening or the button click), not when it completes, so it reports the choice
+  rather than the outcome. PayPal reports `paypal` or `venmo` from the funding
+  source.
+
+- 544574e: Give every merchant-facing event a `justifi-` prefixed name, and emit both.
+
+  Public event names were unprefixed and inconsistent — `error-event`,
+  `checkout-changed`, `loaded`, `applePayStarted`. A bare name like `loaded` on
+  the host page is easy to collide with, and nothing marked these as ours.
+
+  Each one now has a second name: `justifi-` prefix, kebab-case, no `-event`
+  suffix. `error-event` becomes `justifi-error`, `complete-form-step-event`
+  becomes `justifi-form-step-complete`, `applePayStarted` becomes
+  `justifi-apple-pay-started`, and so on.
+
+  **Nothing breaks.** Every event fires under both names, from the same code path
+  with the same payload, so an existing integration keeps working untouched. The
+  old names are deprecated and will be removed in the next major — listen for the
+  `justifi-` ones in new code. Docs now lead with the new names and carry a note
+  on each page.
+
+  `justifi-checkout` also emits `justifi-checkout-loaded` (and `loaded`) for the
+  first time. The event has been declared and documented since before this
+  change, but nothing ever emitted it, so the documented behaviour is now real:
+  it fires once the checkout has loaded, carrying `{ checkout_status }`.
+
+### Patch Changes
+
+- 0106b14: Fix input being silently discarded on the Additional Questions step of
+  `justifi-payment-provisioning`. The step fetched the business from
+  `componentDidLoad` instead of `componentWillLoad`, so its first paint was a
+  fully interactive, empty form; the fetch then swapped that form for the loading
+  skeleton and remounted it, throwing away anything typed in between. Every other
+  step already fetched in `componentWillLoad`, which is why this was the only
+  step affected. The form now paints the skeleton first, as the other seven do.
+- 967e81a: Document `show-account-number-confirmation` on `justifi-bank-account-form`. The
+  prop worked but carried no JSDoc, so it reached `docs.json` — and the published
+  props table — with an empty description.
+
 ## 6.16.0
 
 ### Minor Changes
