@@ -1,5 +1,17 @@
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import { themes as prismThemes } from 'prism-react-renderer';
+
+// nightOwl with its background swapped to match --jf-surface-raised. Carried over from
+// public-docs with the three stylesheets, because it is the same token work: prism is
+// consumed by JS, not CSS, so this has to stay a literal hex rather than a var().
+const darkCodeTheme = {
+  ...prismThemes.nightOwl,
+  plain: {
+    ...prismThemes.nightOwl.plain,
+    backgroundColor: '#2D3E4E',
+  },
+};
 
 // The Web Components documentation site. It is served at
 // https://docs.justifi.tech/web-components/* and every one of those URLs must keep
@@ -63,6 +75,18 @@ const config: Config = {
         },
         blog: false,
         pages: false,
+        theme: {
+          // Copied verbatim from public-docs, and the load order is load-bearing:
+          // later files win ties against earlier ones. `redoc.css` is deliberately not
+          // here — every selector in it is scoped to `html.plugin-redoc`, and this site
+          // has no `/api-spec`. Copies, not a shared package: extract one when they have
+          // actually drifted, not before.
+          customCss: [
+            './src/css/tokens.css',
+            './src/css/chrome.css',
+            './src/css/content.css',
+          ],
+        },
       } satisfies Preset.Options,
     ],
   ],
@@ -75,8 +99,18 @@ const config: Config = {
     navbar: {
       items: [],
     },
+    // Matches public-docs exactly. The scaffold had `respectPrefersColorScheme: true`
+    // and no default, which rendered the site light on a light OS while production
+    // renders dark for everyone — the screenshot comparison caught it. These three
+    // stylesheets carry their own dark-mode blocks, so the mode is part of the port.
     colorMode: {
-      respectPrefersColorScheme: true,
+      defaultMode: 'dark',
+      respectPrefersColorScheme: false,
+    },
+    prism: {
+      theme: prismThemes.github,
+      darkTheme: darkCodeTheme,
+      additionalLanguages: ['bash', 'ruby', 'jsx'],
     },
   } satisfies Preset.ThemeConfig,
 };

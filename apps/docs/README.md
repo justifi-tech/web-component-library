@@ -82,8 +82,28 @@ It is not optional. Docusaurus's theme renders the navbar brand as
 title does not remove it — so every page links to `/web-components/`. With
 `onBrokenLinks: 'throw'` and no page there, all 46 pages fail the build.
 
+## Styling
+
+`src/css/tokens.css`, `chrome.css` and `content.css` are **byte-identical copies** of
+public-docs'. Load order matters — later files win ties against earlier ones. Copies, not
+a shared package: extract one when they have actually drifted, not before.
+
+`redoc.css` is deliberately absent. Every selector in it is scoped to
+`html.plugin-redoc`, and this site has no `/api-spec`.
+
+Two bits of `themeConfig` travel with those files, because the stylesheets do not stand
+up without them:
+
+- **`colorMode`** — `defaultMode: 'dark'`, `respectPrefersColorScheme: false`, matching
+  public-docs. These sheets carry their own dark-mode blocks, so the mode is part of the
+  port, not a preference.
+- **`prism.darkTheme`** — nightOwl with its background pinned to `--jf-surface-raised`'s
+  literal hex. Prism is consumed by JS, not CSS, so it cannot read the token as a
+  `var()`. Without it the code blocks are the stock purple and nothing else matches.
+
 ## What is still a placeholder
 
-- `sidebars.ts` — task 3.3 ports the real sidebar.
-- No stylesheets yet — task 3.4 brings `tokens.css`, `chrome.css` and `content.css` across.
 - No navbar — the brand link needs chrome parity (task 3.5) to be worth configuring.
+  That also brings the logo, the nav items, the version dropdown and the footer.
+- No version badge above the page title — that comes with the version snapshots (3.6)
+  and the version-bump machinery (3.7).
