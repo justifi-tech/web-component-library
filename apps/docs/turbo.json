@@ -4,7 +4,7 @@
   "tasks": {
     "build": {
       "outputs": ["build/**", ".docusaurus/**"],
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build", "@justifi/webcomponents-docs#build"]
     }
   }
 }

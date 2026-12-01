@@ -41,9 +41,25 @@ const config: Config = {
       'classic',
       {
         docs: {
-          path: 'docs',
+          // The content is the `docs` workspace itself — no npm publish, no
+          // repository_dispatch, no sync script, no symlinked node_modules. The mdx files
+          // import their helpers and the generated docs.json / component-tree.json by
+          // relative path, so they resolve as soon as that folder is the docs root.
+          path: '../../docs',
           routeBasePath: '/',
           sidebarPath: './sidebars.ts',
+          // Everything in that folder that is not a documentation page.
+          // `adr/` is ours: architecture decision records live there and must never
+          // become public pages under /web-components/adr/… — see ADR 0001 §5.
+          exclude: [
+            '**/adr/**',
+            '**/templates/**',
+            '**/scripts/**',
+            '**/*.ts',
+            '**/*.tsx',
+            '**/node_modules/**',
+            '**/CHANGELOG.md',
+          ],
         },
         blog: false,
         pages: false,
@@ -52,8 +68,12 @@ const config: Config = {
   ],
 
   themeConfig: {
+    // No navbar brand yet, on purpose. Docusaurus links the brand at `baseUrl`, and
+    // `/web-components/` has no page until task 3.11 builds the index — with
+    // `onBrokenLinks: 'throw'` that brand link fails the build on all 46 pages. Chrome
+    // parity is task 3.5; the index is 3.11. Whichever lands first owns this.
     navbar: {
-      title: 'JustiFi Web Components',
+      items: [],
     },
     colorMode: {
       respectPrefersColorScheme: true,
