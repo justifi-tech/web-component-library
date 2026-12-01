@@ -56,8 +56,13 @@ jobs:
             echo "docs_exists=false" >> $GITHUB_OUTPUT
           fi
 
+      # `build:packages`, not `build`. The docs site (apps/docs) is private and
+      # deployed from its own workflow, but it joined the default turbo `build`
+      # graph — so a plain `pnpm build` makes a broken internal doc link, or a
+      # Docusaurus dependency re-resolved by the pnpm 8.7.5 pinned above, fail a
+      # release that has nothing to do with the docs. The site builds in docs.yml.
       - name: Build all packages
-        run: pnpm build
+        run: pnpm build:packages
 
       - name: Publish packages via changesets
         if: steps.version.outputs.is_rc == 'false'

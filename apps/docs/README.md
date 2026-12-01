@@ -46,6 +46,30 @@ published URL, so it should fail the build rather than warn.
 Docusaurus is pinned to **3.9.2** and React to **18.3.1** to match `public-docs`, so
 porting the content is a port rather than a migration.
 
+## Linking between pages
+
+Name the target **file**: `[Payouts List](./payouts-list.mdx)`,
+`[Business Details](../entities/business-details.mdx)`. Docusaurus rewrites a link that
+points at a real markdown file to that file's route, inside the reader's own version.
+
+The two forms that look like they work and do not:
+
+- **Root-relative** — `/web-components/merchant-tools/payouts-list` builds green and is
+  still wrong. It survives because `addBaseUrl` refuses to prefix a URL that already
+  starts with `baseUrl`, the guard that exists to stop `/baseUrl/baseUrl/…`; the string
+  public-docs needed (`baseUrl: '/'` plus `routeBasePath: '/web-components/'`) happens to
+  equal the string this site needs. It is also not version-aware: the numbered list on
+  `/web-components/6.13/merchant-tools` sends the reader to the **current** docs while the
+  sidebar beside it stays on 6.13 — live on production today, frozen into both snapshots.
+  `onBrokenLinks` cannot see any of this, so `scripts/docs-links.test.mjs` does.
+- **Extensionless relative** — `./payouts-list` is not a file reference. With no extension
+  it stays a URL and resolves against the *page's* URL, so from the index page at
+  `/web-components/merchant-tools` it points at `/web-components/payouts-list`. The build
+  does catch that one.
+
+The 26 absolute `https://docs.justifi.tech/api-spec#…` links are a different thing: they
+point at the API spec, which this site does not own, and Docusaurus never checks them.
+
 ## The webpack pin
 
 The repo root pins `webpack` to `5.98.0` through `pnpm.overrides`. That pin exists for
@@ -194,8 +218,3 @@ Three things in it are scar tissue, and each one is a test in
   through `docs.json`, `component-tree.json` and `helpers/version.js`, all of which
   follow `packages/webcomponents`. The script refuses to run once that version has moved
   past `current.label`, and says why.
-
-## What is still a placeholder
-
-- `pnpm test` only runs on PRs that touch `packages/webcomponents`, so these tests are
-  local-only until the docs app gets CI in task 3.9.

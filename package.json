@@ -4,6 +4,7 @@
   "scripts": {
     "postinstall": "pnpm --filter @repo/component-examples exec playwright install chromium",
     "build": "turbo run build",
+    "build:packages": "turbo run build --filter=!@repo/docs",
     "dev": "pnpm --filter @justifi/webcomponents dev",
     "dev:server": "concurrently 'pnpm --filter @justifi/webcomponents dev' 'pnpm --filter @repo/component-examples start'",
     "lint": "turbo run lint",
