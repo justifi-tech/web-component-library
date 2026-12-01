@@ -70,6 +70,13 @@ const config: Config = {
           path: '../../docs',
           routeBasePath: '/',
           sidebarPath: './sidebars.ts',
+          // Versioning, carried from public-docs. `versioned_docs/`, `versioned_sidebars/`
+          // and `versions.json` sit beside this file because Docusaurus resolves them from
+          // siteDir and offers no option to move them; `path` above governs the current
+          // version only. The label is maintained by the bump machinery in task 3.7.
+          includeCurrentVersion: true,
+          lastVersion: 'current',
+          versions: { current: { label: '6.16', banner: 'none' } },
           // Everything in that folder that is not a documentation page.
           // `adr/` is ours: architecture decision records live there and must never
           // become public pages under /web-components/adr/… — see ADR 0001 §5.
@@ -153,8 +160,11 @@ const config: Config = {
           label: 'Changelog',
           position: 'right',
         },
-        // The version dropdown sits here in production, between Changelog and GitHub.
-        // It needs versioned docs to exist — tasks 3.6 and 3.7.
+        {
+          type: 'docsVersionDropdown',
+          position: 'right',
+          dropdownActiveClassDisabled: true,
+        },
         {
           href: 'https://github.com/justifi-tech',
           label: 'GitHub',

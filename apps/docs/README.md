@@ -126,12 +126,40 @@ follow from that, and both are deliberate:
   the same site to a reader, so the override puts them back in the same tab.
 
 Verified against production by screenshotting `nav.navbar` and `footer.footer` on both:
-the footer PNGs are byte-identical, and the navbars differ only by the version dropdown.
+the footer PNGs are byte-identical, and so are the navbars once the version dropdown lands
+with the snapshots below.
 Normalising the built markup (build-local CSS-module hashes, absolute vs root-relative
 links) leaves the same single difference plus React's attribute order.
 
+## The version snapshots
+
+`versioned_docs/version-6.13` and `-6.14`, `versioned_sidebars/` and `versions.json` are
+the frozen record of what `/web-components/6.13/*` and `/6.14/*` said when those versions
+shipped. They sit beside this file rather than under `docs/` because Docusaurus resolves
+all three from `siteDir` and gives no option to move them; `docs.path` governs the current
+version only.
+
+They are carried verbatim and never regenerated — `.prettierignore` covers the directory,
+because the repo's `format` script misses `.mdx`/`.jsx` today but an editor set to format
+on save does not.
+
+**One file in each had to change: `helpers/version.js`.** It read the version with
+`import wcPackage from '@justifi/webcomponents/package.json'`, which in public-docs
+resolved inside the snapshot's own `node_modules` — that is what `sync-wc-docs.mjs` ran an
+install for, 184 MB per version. Here that specifier resolves to the workspace package,
+so both snapshots advertised **6.16.0** and handed readers a CDN URL for a build their
+pages do not describe. Rebuilding with the original file reproduces it: the build is green
+and says nothing. Each snapshot now returns its own version as a literal, taken from the
+`package.json` that is dropped on the way across and checked against what production
+serves.
+
+**What does not survive the move:** the live component demo on a snapshot page is built
+from the current workspace, not from that version's published package. Production pinned
+it; keeping that would mean installing two more published copies of `@justifi/webcomponents`
+and aliasing the same specifier per directory. The frozen `docs.json` and
+`component-tree.json` mean the prop and part tables are still that version's.
+
 ## What is still a placeholder
 
-- No version dropdown in the navbar — it sits between Changelog and GitHub in production
-  and needs versioned docs, which are tasks 3.6 and 3.7.
-- No version badge above the page title — same two tasks.
+- The `'6.16'` label in `versions.current` is maintained by hand until the bump machinery
+  lands in task 3.7.

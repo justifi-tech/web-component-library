@@ -72,6 +72,12 @@ importers:
       '@justifi/webcomponents':
         specifier: workspace:*
         version: link:../../packages/webcomponents
+      markdown-table:
+        specifier: ^3.0.4
+        version: 3.0.4
+      miragejs:
+        specifier: ^0.1.48
+        version: 0.1.48
       prism-react-renderer:
         specifier: ^2.3.0
         version: 2.4.1(react@18.3.1)
@@ -81,6 +87,15 @@ importers:
       react-dom:
         specifier: ^18.3.1
         version: 18.3.1(react@18.3.1)
+      react-markdown:
+        specifier: ^10.1.0
+        version: 10.1.0(@types/react@18.3.27)(react@18.3.1)
+      react-syntax-highlighter:
+        specifier: ^16.1.1
+        version: 16.1.1(react@18.3.1)
+      remark-gfm:
+        specifier: ^4.0.0
+        version: 4.0.1
     devDependencies:
       '@docusaurus/module-type-aliases':
         specifier: 3.9.2

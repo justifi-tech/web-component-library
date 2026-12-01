@@ -1,0 +1,5 @@
+# Frozen documentation snapshots. These are the record of what
+# /web-components/6.13/* and /6.14/* said when those versions shipped, so they are
+# carried verbatim and never regenerated. The repo's `format` script globs only
+# ts/tsx/md and so misses them today, but an editor set to format on save does not.
+apps/docs/versioned_docs/
