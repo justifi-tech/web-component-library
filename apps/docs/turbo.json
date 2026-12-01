@@ -5,6 +5,9 @@
     "build": {
       "outputs": ["build/**", ".docusaurus/**"],
       "dependsOn": ["^build", "@justifi/webcomponents-docs#build"]
+    },
+    "test": {
+      "dependsOn": []
     }
   }
 }

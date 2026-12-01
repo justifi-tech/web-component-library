@@ -7,9 +7,12 @@
     "start": "docusaurus start",
     "build": "docusaurus build",
     "serve": "docusaurus serve",
+    "version-gate": "node scripts/wc-version-gate.mjs",
+    "version-snapshot": "node scripts/wc-snapshot-version.mjs",
     "clear": "docusaurus clear",
     "clean": "rm -rf .turbo build .docusaurus node_modules",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.9.2",

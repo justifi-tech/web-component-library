@@ -159,7 +159,43 @@ it; keeping that would mean installing two more published copies of `@justifi/we
 and aliasing the same specifier per directory. The frozen `docs.json` and
 `component-tree.json` mean the prop and part tables are still that version's.
 
+## Releasing a new minor
+
+`scripts/` holds the version-bump machinery, ported from public-docs. Run it **before**
+`changeset version`:
+
+```bash
+WC_VERSION=6.17.0 pnpm --filter @repo/docs version-snapshot --dry-run
+WC_VERSION=6.17.0 pnpm --filter @repo/docs version-snapshot
+pnpm version-packages
+```
+
+It archives `docs/` under the outgoing label, prunes the package machinery that is not
+documentation, freezes the new snapshot's `helpers/version.js`, and moves
+`versions.current.label` to the incoming minor. A patch release changes nothing and the
+script says so and exits.
+
+Three things in it are scar tissue, and each one is a test in
+`scripts/wc-current-label.test.mjs` rather than a comment:
+
+- **A failed write is loud.** The label pattern used to be inline in public-docs'
+  workflow with a tighter shape, `label: 'x' } }`. Adding `banner: 'none'` stopped it
+  matching, and `String.replace` with no match changes nothing and reports nothing — so
+  the workflow stayed green for a release while the site advertised a stale latest
+  version. Reading and writing live in one module; a write that cannot find its target
+  throws.
+- **An ambiguous pattern is loud too.** Dropping public-docs' `id: 'web-components'`
+  anchor, which has no equivalent here, makes the pattern looser. It now refuses to write
+  if it matches in more than one place, because that is when a loose anchor starts
+  replacing the wrong thing.
+- **The ordering is checked, not documented.** public-docs snapshotted before bumping
+  because `.wc-current` only held the outgoing docs until the dependency moved; an early
+  version got it backwards and archived the incoming docs. The same trap exists here
+  through `docs.json`, `component-tree.json` and `helpers/version.js`, all of which
+  follow `packages/webcomponents`. The script refuses to run once that version has moved
+  past `current.label`, and says why.
+
 ## What is still a placeholder
 
-- The `'6.16'` label in `versions.current` is maintained by hand until the bump machinery
-  lands in task 3.7.
+- `pnpm test` only runs on PRs that touch `packages/webcomponents`, so these tests are
+  local-only until the docs app gets CI in task 3.9.
