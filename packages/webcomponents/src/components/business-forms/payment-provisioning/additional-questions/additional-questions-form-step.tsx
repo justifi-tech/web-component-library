@@ -63,10 +63,10 @@ export class AdditionalQuestionsFormStep {
   componentWillLoad() {
     this.initializeApi();
     this.formController = new FormController(additionalQuestionsSchema(this.allowOptionalFields));
+    this.getBusiness && this.getData();
   }
 
   componentDidLoad() {
-    this.getBusiness && this.getData();
     this.formController.errors.subscribe(errors => {
       this.errors = { ...errors };
     });
