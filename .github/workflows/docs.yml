@@ -9,9 +9,21 @@ on:
     paths:
       - docs/**
       - apps/docs/**
+      # The pages import docs.json and component-tree.json, both generated out
+      # of `@Prop()` JSDoc in packages/webcomponents. A PR that edits only a
+      # comment there changes what this site renders and matches none of the
+      # paths above, so nothing builds the site against its own input. `Run
+      # Tests` already covers the props and parts tables for those PRs
+      # (`@justifi/webcomponents-docs` test renders them, and a multi-line
+      # description truncated a published table in 6.16) — what it does not
+      # cover is the site build itself and the broken-link check inside it.
+      # Yes, this runs that build on most component PRs. That is the price.
+      - packages/webcomponents/**
       - package.json # the webpack override the site cannot build without
       - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - turbo.json
+      - .nvmrc # node-version-file for setup-node below
       - .github/workflows/docs.yml
 
 permissions:
