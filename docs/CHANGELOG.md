@@ -1,5 +1,70 @@
 # @justifi/webcomponents-docs
 
+## 5.0.0
+
+### Minor Changes
+
+- 17ed450: Emit `justifi-payment-method-selected` from every payment method option.
+
+  Only two components reported a selection: `justifi-sezzle-payment-method` and
+  the (unrendered) `justifi-saved-payment-method`. Picking a new card, a new bank
+  account, a saved method inside modular checkout, Apple Pay, Google Pay, PayPal
+  or Venmo reported nothing, and `justifi-plaid-payment-method` declared the
+  event but never emitted it — so a merchant tracking which method a shopper
+  chose simply went quiet for most of the checkout.
+
+  All eight options now emit it when clicked, with one payload shape everywhere:
+  `{ type, id? }`, matching `checkoutStore.selectedPaymentMethod`. `type` is the
+  `PAYMENT_METHODS` value; `id` carries the token when a saved method was picked.
+
+  Nothing changes for anyone listening on the deprecated
+  `paymentMethodOptionSelected`. The two components that fired it still fire it,
+  with the payload they always had — Sezzle's bare `'sezzle'` string, and
+  `justifi-saved-payment-method`'s whole option object. The six that never fired
+  it don't start: for those, `justifi-payment-method-selected` is the only name,
+  with no deprecated twin to retire later. `justifi-plaid-payment-method` had
+  declared the deprecated emitter without ever firing it; that declaration is
+  gone.
+
+  For the wallets the event fires when the shopper starts the payment (the sheet
+  opening or the button click), not when it completes, so it reports the choice
+  rather than the outcome. PayPal reports `paypal` or `venmo` from the funding
+  source.
+
+- 544574e: Give every merchant-facing event a `justifi-` prefixed name, and emit both.
+
+  Public event names were unprefixed and inconsistent — `error-event`,
+  `checkout-changed`, `loaded`, `applePayStarted`. A bare name like `loaded` on
+  the host page is easy to collide with, and nothing marked these as ours.
+
+  Each one now has a second name: `justifi-` prefix, kebab-case, no `-event`
+  suffix. `error-event` becomes `justifi-error`, `complete-form-step-event`
+  becomes `justifi-form-step-complete`, `applePayStarted` becomes
+  `justifi-apple-pay-started`, and so on.
+
+  **Nothing breaks.** Every event fires under both names, from the same code path
+  with the same payload, so an existing integration keeps working untouched. The
+  old names are deprecated and will be removed in the next major — listen for the
+  `justifi-` ones in new code. Docs now lead with the new names and carry a note
+  on each page.
+
+  `justifi-checkout` also emits `justifi-checkout-loaded` (and `loaded`) for the
+  first time. The event has been declared and documented since before this
+  change, but nothing ever emitted it, so the documented behaviour is now real:
+  it fires once the checkout has loaded, carrying `{ checkout_status }`.
+
+### Patch Changes
+
+- Updated dependencies [0106b14]
+- Updated dependencies [967e81a]
+- Updated dependencies [a8df993]
+- Updated dependencies [0ddf483]
+- Updated dependencies [9bd9660]
+- Updated dependencies [250b79c]
+- Updated dependencies [17ed450]
+- Updated dependencies [544574e]
+  - @justifi/webcomponents@6.17.0
+
 ## 4.1.2
 
 ### Patch Changes
