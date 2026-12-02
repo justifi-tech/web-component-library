@@ -185,19 +185,39 @@ and aliasing the same specifier per directory. The frozen `docs.json` and
 
 ## Releasing a new minor
 
-`scripts/` holds the version-bump machinery, ported from public-docs. Run it **before**
-`changeset version`:
-
 ```bash
-WC_VERSION=6.17.0 pnpm --filter @repo/docs version-snapshot --dry-run
-WC_VERSION=6.17.0 pnpm --filter @repo/docs version-snapshot
+pnpm build            # only needed when the release crosses a minor
 pnpm version-packages
 ```
 
-It archives `docs/` under the outgoing label, prunes the package machinery that is not
-documentation, freezes the new snapshot's `helpers/version.js`, and moves
-`versions.current.label` to the incoming minor. A patch release changes nothing and the
-script says so and exits.
+That is the whole runbook. `version-packages` is
+`wc-prepare-docs-version.mjs && changeset version`, and the `&&` is the design: the
+docs half runs while `packages/webcomponents` still holds the **outgoing** version,
+which is the only moment the archive can be correct, and a non-zero exit stops the
+bump rather than leaving half a release behind.
+
+It reads the incoming version from the pending changesets, and:
+
+- **patch, or any bump inside the current minor** — says so and exits. Nothing to do,
+  no build needed.
+- **anything that crosses a minor** — archives `docs/` under the outgoing label, prunes
+  the package machinery that is not documentation, freezes the new snapshot's
+  `helpers/version.js` at the version it documents, and moves `versions.current.label`
+  to the incoming minor. This one needs `docs/docs.json`, so build first; the script
+  says so if you forget.
+
+`version-gate` and `version-snapshot` are still there to run by hand with `WC_VERSION`
+set, which is what `--dry-run` is for. Nothing in a normal release calls them directly.
+
+**The site builds green whatever `versions.current.label` says**, so
+`scripts/wc-label-drift.test.mjs` asserts it matches `packages/webcomponents`. That is
+not belt and braces — the label went stale twice without it, in public-docs and then
+here, and neither release noticed. A prerelease is skipped: `publish.yml` ships `-rc.N`
+on its own path without a changeset, so package.json legitimately runs ahead there.
+
+6.15 and 6.16 have no snapshot and will not get one. Neither was ever cut, in either
+repo, so no published URL is missing; building one now would archive today's docs under
+an old label, which is exactly what `wc-snapshot-version.mjs` refuses to do.
 
 Three things in it are scar tissue, and each one is a test in
 `scripts/wc-current-label.test.mjs` rather than a comment:
