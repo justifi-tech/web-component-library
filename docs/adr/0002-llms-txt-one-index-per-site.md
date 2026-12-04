@@ -55,13 +55,19 @@ at the origin before any traffic.
 **Full page text moves too, not just the index.** Today the root `llms-full.txt` inlines the
 complete text of all 45 web components pages (1.3 MB; `Source: …/web-components/introduction` at
 line 4887 of the live file). After the split it does not. The sentence the plugin generates —
-*"The full text of all of them is in one file"* — stops being true of the whole site and must be
-reworded in the same change that drops the pages.
+*"Every page below is Markdown. The full text of all of them is in one file"* — survives that
+literally, because "all of them" is scoped to the pages it just listed. It is still worth
+rewording, since a reader may reasonably take the site index for a complete one; that is polish,
+not a correctness fix.
 
 **`public-docs` stays a small deletion.** Removing the producer is still one line:
 `docusaurus.config.ts:201`, the `{ pluginId: 'web-components', sidebarId: 'wc', sectionPrefix: … }`
-entry. The additions are the cross-link in `plugins/llms-txt/intro.md`, the reworded sentence, and
-`src/pages/ai.md`, which describes this setup to humans.
+entry. The additions are the other half of §1's mutual link — `public-docs` must name our pair
+the way we name its — and `src/pages/ai.md`, the **public** page at `/ai` that tells readers the
+index covers "every guide, web component and API reference page". That sentence becomes false, and
+the page offers no route to the web components pair. Both belong in
+[#4439](https://github.com/justifi-tech/engineering-artifacts/issues/4439); neither is in its body
+as written.
 
 ---
 
