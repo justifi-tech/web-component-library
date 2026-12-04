@@ -108,6 +108,36 @@ const config: Config = {
     ],
   ],
 
+  plugins: [
+    [
+      './plugins/llms-txt/index.mjs',
+      {
+        // The default docs plugin is the only one here, and `wc` is the sidebar it
+        // renders — the same id public-docs used, so the entries come out in the same
+        // order. No `sectionPrefix`: every page in this file is a web components page.
+        docs: [{ pluginId: 'default', sidebarId: 'wc' }],
+        // The rest of JustiFi's documentation keeps its own pair of files, published by
+        // public-docs. Each index links the other; absolute, because the two are emitted
+        // by different builds under different baseUrls. ADR 0002.
+        related: {
+          title: 'The rest of the JustiFi documentation',
+          pages: [
+            {
+              title: 'JustiFi docs index',
+              url: `${MAIN_DOCS}/llms.txt`,
+              note: 'the API, getting started and everything outside /web-components/',
+            },
+            {
+              title: 'JustiFi docs, full text',
+              url: `${MAIN_DOCS}/llms-full.txt`,
+              note: 'the same pages, one file',
+            },
+          ],
+        },
+      },
+    ],
+  ],
+
   themeConfig: {
     // The social card. public-docs serves the same image for /web-components/* today.
     image: 'img/justifi-logo-navy.png',
