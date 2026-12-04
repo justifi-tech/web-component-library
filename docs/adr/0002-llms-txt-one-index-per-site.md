@@ -16,7 +16,9 @@
 | Site | Emits | Covers |
 |---|---|---|
 | `public-docs` | `https://docs.justifi.tech/llms.txt`, `…/llms-full.txt` | the main docs and the API spec |
-| this repo (`apps/docs`) | `https://docs.justifi.tech/web-components/llms.txt`, `…/web-components/llms-full.txt` | the web components sidebar and its 46 `.md` twins |
+| this repo (`apps/docs`) | `https://docs.justifi.tech/web-components/llms.txt`, `…/web-components/llms-full.txt` | the web components sidebar and its 45 `.md` twins |
+
+The count is **45**, not the 46 the milestone description states: that figure counts `/api-spec/justifi-web-components.md`, an API-spec page titled "JustiFi Web Components" that belongs to `public-docs` and stays there. Verified 2026-12-04 against the live `llms.txt`.
 
 Each file carries an absolute link to the other site's pair, as a named section, so a consumer that
 lands on either one can reach everything.
@@ -43,7 +45,7 @@ build, and a build that breaks when the other site is mid-deploy.
 
 ## 3. The consequence, written down
 
-**The `.md` twins stay inside the §1 URL contract.** ADR 0001 §1 names them explicitly. All 46 must
+**The `.md` twins stay inside the §1 URL contract.** ADR 0001 §1 names them explicitly. All 45 must
 still answer `200 0` at `/web-components/<page>.md` after the flip. They are produced by whatever
 this repo emits — so the plugin is **mandatory work**, not a nicety, exactly as the `.html` rewrite
 in ADR 0001 §3 was. It gates
@@ -51,7 +53,7 @@ in ADR 0001 §3 was. It gates
 at the origin before any traffic.
 
 **Full page text moves too, not just the index.** Today the root `llms-full.txt` inlines the
-complete text of all 46 web components pages (1.3 MB; `Source: …/web-components/introduction` at
+complete text of all 45 web components pages (1.3 MB; `Source: …/web-components/introduction` at
 line 4887 of the live file). After the split it does not. The sentence the plugin generates —
 *"The full text of all of them is in one file"* — stops being true of the whole site and must be
 reworded in the same change that drops the pages.
@@ -65,7 +67,7 @@ entry. The additions are the cross-link in `plugins/llms-txt/intro.md`, the rewo
 
 ## 4. Rejected and considered
 
-**Rejected — mirroring the 46 entries into the root file.** A copied list is the only version of
+**Rejected — mirroring the 45 entries into the root file.** A copied list is the only version of
 this that can actually go stale. A link cannot.
 
 **Considered and dropped — keeping four or five hand-written web components entry points inline in
