@@ -2,7 +2,8 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
+/** apps/docs/scripts — these scripts spawn one another */
+export const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 
 /** apps/docs */
 export const siteDir = path.resolve(scriptsDir, '..');

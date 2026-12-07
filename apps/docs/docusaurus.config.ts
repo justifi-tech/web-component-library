@@ -73,10 +73,20 @@ const config: Config = {
           // Versioning, carried from public-docs. `versioned_docs/`, `versioned_sidebars/`
           // and `versions.json` sit beside this file because Docusaurus resolves them from
           // siteDir and offers no option to move them; `path` above governs the current
-          // version only. The label is maintained by the bump machinery in task 3.7.
+          // version only.
+          //
+          // `current.label` is written by `pnpm version-packages`, which archives the
+          // outgoing line first. A test asserts it matches packages/webcomponents, because
+          // nothing else can: the site builds green whatever this says.
+          //
+          // It went 6.16 -> 6.17 by hand, once, in the PR that wired that up. 6.15 and 6.16
+          // have no snapshot and will not get one: neither was ever cut, here or in
+          // public-docs, so no published URL is missing, and building one now would archive
+          // today's docs under an old label — the exact failure wc-snapshot-version.mjs
+          // refuses to perform.
           includeCurrentVersion: true,
           lastVersion: 'current',
-          versions: { current: { label: '6.16', banner: 'none' } },
+          versions: { current: { label: '6.17', banner: 'none' } },
           // Everything in that folder that is not a documentation page.
           // `adr/` is ours: architecture decision records live there and must never
           // become public pages under /web-components/adr/… — see ADR 0001 §5.
