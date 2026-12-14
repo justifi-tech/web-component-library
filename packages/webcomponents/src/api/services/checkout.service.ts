@@ -4,6 +4,7 @@ import {
   IApiResponseCollection,
   ICheckout,
   ICheckoutCompleteResponse,
+  IBnpl,
 } from '..';
 
 const api = Api();
@@ -25,6 +26,11 @@ export interface ICheckoutService {
     checkoutId: string,
     payment: { payment_mode: string; payment_token?: string }
   ): Promise<IApiResponse<ICheckoutCompleteResponse>>;
+
+  createSezzleOrder(
+    authToken: string,
+    checkoutId: string
+  ): Promise<IApiResponse<IBnpl>>;
 }
 
 export class CheckoutService implements ICheckoutService {
@@ -59,5 +65,13 @@ export class CheckoutService implements ICheckoutService {
       body.payment_token = payment.payment_token;
     }
     return api.post({ endpoint, body, authToken });
+  }
+
+  async createSezzleOrder(
+    authToken: string,
+    checkoutId: string
+  ): Promise<IApiResponse<IBnpl>> {
+    const endpoint = `checkouts/${checkoutId}/sezzle/orders`;
+    return api.post({ endpoint, authToken });
   }
 }

@@ -12,6 +12,13 @@ export interface IBnpl {
   provider_api_version: string;
 }
 
+export interface IBnplConfig {
+  provider: 'sezzle';
+  provider_client_id: string;
+  provider_mode: 'live' | 'sandbox';
+  provider_api_version: string;
+}
+
 export interface ICompletion {
   payment_mode?: ICheckoutPaymentMode;
   payment_token?: string | null;
@@ -82,6 +89,7 @@ export interface ICheckout {
     paypal_payments: boolean;
   };
   bnpl?: IBnpl;
+  bnpl_config?: IBnplConfig;
   paypal?: {
     provider_client_id: string;
   };
@@ -120,6 +128,7 @@ export class Checkout implements ICheckout {
     paypal_payments: boolean;
   };
   bnpl?: IBnpl;
+  bnpl_config?: IBnplConfig;
   paypal?: { provider_client_id: string };
   total_amount: number;
   insurance_amount: number;
@@ -147,6 +156,7 @@ export class Checkout implements ICheckout {
     this.payment_method_group_id = data.payment_method_group_id;
     this.payment_settings = data.payment_settings;
     this.bnpl = data.bnpl;
+    this.bnpl_config = data.bnpl_config;
     this.paypal = data.paypal;
     this.total_amount = data.total_amount;
     this.insurance_amount = data.insurance_amount;
