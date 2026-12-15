@@ -88,7 +88,6 @@ export interface ICheckout {
     google_payments: boolean;
     paypal_payments: boolean;
   };
-  bnpl?: IBnpl;
   bnpl_config?: IBnplConfig;
   paypal?: {
     provider_client_id: string;
@@ -127,7 +126,6 @@ export class Checkout implements ICheckout {
     google_payments: boolean;
     paypal_payments: boolean;
   };
-  bnpl?: IBnpl;
   bnpl_config?: IBnplConfig;
   paypal?: { provider_client_id: string };
   total_amount: number;
@@ -155,7 +153,6 @@ export class Checkout implements ICheckout {
     this.payment_methods = data.payment_methods;
     this.payment_method_group_id = data.payment_method_group_id;
     this.payment_settings = data.payment_settings;
-    this.bnpl = data.bnpl;
     this.bnpl_config = data.bnpl_config;
     this.paypal = data.paypal;
     this.total_amount = data.total_amount;

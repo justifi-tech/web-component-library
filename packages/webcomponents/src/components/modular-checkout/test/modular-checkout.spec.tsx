@@ -186,8 +186,7 @@ describe('justifi-modular-checkout', () => {
       expect(checkoutStore.checkoutMode).toBeNull();
     });
 
-    it('takes the Sezzle SDK config from bnpl_config and ignores the bnpl order', async () => {
-      checkoutStore.bnplProviderCheckoutUrl = '';
+    it('takes the Sezzle SDK config from bnpl_config', async () => {
       const getCheckoutSpy = jest.fn(({ onSuccess }: any) => {
         onSuccess({
           checkout: {
@@ -198,14 +197,6 @@ describe('justifi-modular-checkout', () => {
               provider_client_id: 'sz_pub_config',
               provider_mode: 'sandbox',
               provider_api_version: 'v2',
-            },
-            bnpl: {
-              provider: 'sezzle',
-              provider_client_id: 'sz_pub_order',
-              provider_mode: 'live',
-              provider_api_version: 'v1',
-              provider_checkout_url: 'https://sezzle/order',
-              provider_order_id: 'order_1',
             },
           },
         });
@@ -223,12 +214,10 @@ describe('justifi-modular-checkout', () => {
         clientId: checkoutStore.bnplProviderClientId,
         mode: checkoutStore.bnplProviderMode,
         apiVersion: checkoutStore.bnplProviderApiVersion,
-        checkoutUrl: checkoutStore.bnplProviderCheckoutUrl,
       }).toEqual({
         clientId: 'sz_pub_config',
         mode: 'sandbox',
         apiVersion: 'v2',
-        checkoutUrl: '',
       });
     });
 
