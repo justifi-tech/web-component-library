@@ -115,6 +115,16 @@ describe('justifi-sezzle-payment-method', () => {
       expect(result.error).toBeDefined();
     });
 
+    it('creates the Sezzle order when the Sezzle button is clicked and opens the popup on its checkout_url', async () => {
+      const { checkout } = await setup();
+
+      checkout.sezzleButtonElement.click();
+      await flush();
+
+      expect(createSezzleOrder).toHaveBeenCalledWith('wct_123', 'cho_123');
+      expect(checkout.startCheckout).toHaveBeenCalledWith({ checkout_url: 'https://checkout/1' });
+    });
+
     it('creates the Sezzle order on submit and opens the popup on its checkout_url', async () => {
       const { instance, checkout } = await setup();
 

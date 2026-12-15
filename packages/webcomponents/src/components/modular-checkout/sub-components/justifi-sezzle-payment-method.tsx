@@ -60,12 +60,6 @@ export class JustifiSezzlePaymentMethod {
       return { error: { code: 'sezzle_not_ready', message: 'Sezzle is not ready yet. Please try again.', decline_code: '' } };
     }
 
-    try {
-      checkoutStore.bnplProviderCheckoutUrl = await this.createSezzleOrder();
-    } catch (error) {
-      return { error: { code: SEZZLE_ORDER_CREATE_FAILED, message: error.message, decline_code: '' } };
-    }
-
     // new promise per attempt so retries after cancel/failure re-open the popup
     const sezzlePromise = new Promise<PaymentMethodPayload>((resolve) => { this.resolveSezzlePromise = resolve; });
     this.sezzleButtonRef.click();
@@ -111,8 +105,14 @@ export class JustifiSezzlePaymentMethod {
     });
     checkout.sezzleButtonElement = this.sezzleButtonRef;
     checkout.init({
-      onClick: function (event) {
+      onClick: async (event) => {
         event.preventDefault();
+        try {
+          checkoutStore.bnplProviderCheckoutUrl = await this.createSezzleOrder();
+        } catch (error) {
+          this.resolveSezzlePromise?.({ error: { code: SEZZLE_ORDER_CREATE_FAILED, message: error.message, decline_code: '' } });
+          return;
+        }
         checkout.startCheckout({
           checkout_url: checkoutStore.bnplProviderCheckoutUrl,
         });
