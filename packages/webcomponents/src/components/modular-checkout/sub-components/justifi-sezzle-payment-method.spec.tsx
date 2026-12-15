@@ -3,8 +3,15 @@ import { JustifiSezzlePaymentMethod } from './justifi-sezzle-payment-method';
 import { checkoutStore } from '../../../store/checkout.store';
 import { PAYMENT_METHODS } from '../ModularCheckout';
 import { CheckoutService } from '../../../api/services/checkout.service';
+import { IApiResponse, ISezzleOrder } from '../../../api';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+const sezzleOrderResponse = (checkoutUrl: string): IApiResponse<ISezzleOrder> => ({
+  id: 'bnpl_ord_1',
+  type: 'bnpl_order',
+  data: { provider_checkout_url: checkoutUrl, provider_order_id: 'sezzle_order_1' },
+});
 
 describe('justifi-sezzle-payment-method', () => {
   beforeEach(() => {
@@ -52,7 +59,7 @@ describe('justifi-sezzle-payment-method', () => {
 
   describe('resolvePaymentMethod', () => {
     let checkoutInstances: any[];
-    let createSezzleOrder: jest.SpyInstance;
+    let createSezzleOrder: jest.SpyInstance<Promise<IApiResponse<ISezzleOrder>>, [string, string]>;
 
     class MockSezzleCheckout {
       handlers: any;
@@ -72,7 +79,7 @@ describe('justifi-sezzle-payment-method', () => {
       checkoutInstances = [];
       createSezzleOrder = jest
         .spyOn(CheckoutService.prototype, 'createSezzleOrder')
-        .mockResolvedValue({ data: { provider_checkout_url: 'https://checkout/1' } } as any);
+        .mockResolvedValue(sezzleOrderResponse('https://checkout/1'));
     });
 
     afterEach(() => {
@@ -130,8 +137,8 @@ describe('justifi-sezzle-payment-method', () => {
     it('creates the order again on retry after cancel and opens the latest checkout_url', async () => {
       const { instance, checkout } = await setup();
       createSezzleOrder
-        .mockResolvedValueOnce({ data: { provider_checkout_url: 'https://checkout/1' } })
-        .mockResolvedValueOnce({ data: { provider_checkout_url: 'https://checkout/2' } });
+        .mockResolvedValueOnce(sezzleOrderResponse('https://checkout/1'))
+        .mockResolvedValueOnce(sezzleOrderResponse('https://checkout/2'));
 
       const first = instance.resolvePaymentMethod({ isValid: true });
       await flush();
@@ -152,7 +159,12 @@ describe('justifi-sezzle-payment-method', () => {
 
     it('returns sezzle_order_create_failed and does not open the popup when the API returns an error', async () => {
       const { instance, checkout } = await setup();
-      createSezzleOrder.mockResolvedValue({ error: { code: 'bnpl_order_create_failed', message: 'Sezzle order could not be created' } });
+      createSezzleOrder.mockResolvedValue({
+        id: 'bnpl_ord_1',
+        type: 'bnpl_order',
+        data: null,
+        error: { code: 'bnpl_order_create_failed', message: 'Sezzle order could not be created' },
+      });
 
       const result = await instance.resolvePaymentMethod({ isValid: true });
 

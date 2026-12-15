@@ -3,13 +3,9 @@ import { CurrencyTypes } from './Payment';
 import { formatCurrency } from '../utils/utils';
 import { PAYMENT_METHOD_TYPES } from '../components/modular-checkout/ModularCheckout';
 
-export interface IBnpl {
-  provider: string;
-  provider_client_id: string;
-  provider_mode: string;
+export interface ISezzleOrder {
   provider_checkout_url: string;
   provider_order_id: string;
-  provider_api_version: string;
 }
 
 export interface IBnplConfig {

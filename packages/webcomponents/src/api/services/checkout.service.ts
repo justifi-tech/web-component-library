@@ -4,7 +4,7 @@ import {
   IApiResponseCollection,
   ICheckout,
   ICheckoutCompleteResponse,
-  IBnpl,
+  ISezzleOrder,
 } from '..';
 
 const api = Api();
@@ -30,7 +30,7 @@ export interface ICheckoutService {
   createSezzleOrder(
     authToken: string,
     checkoutId: string
-  ): Promise<IApiResponse<IBnpl>>;
+  ): Promise<IApiResponse<ISezzleOrder>>;
 }
 
 export class CheckoutService implements ICheckoutService {
@@ -70,7 +70,7 @@ export class CheckoutService implements ICheckoutService {
   async createSezzleOrder(
     authToken: string,
     checkoutId: string
-  ): Promise<IApiResponse<IBnpl>> {
+  ): Promise<IApiResponse<ISezzleOrder>> {
     const endpoint = `checkouts/${checkoutId}/sezzle/orders`;
     return api.post({ endpoint, authToken });
   }
