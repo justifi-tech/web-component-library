@@ -68,6 +68,7 @@ export class JustifiSezzlePaymentMethod {
 
   private async createSezzleOrder(): Promise<string> {
     const fallback = 'Sezzle order could not be created.';
+    console.log('[justifi-sezzle-payment-method] POST sezzle/orders', checkoutStore.checkoutId);
     const response = await this.checkoutService.createSezzleOrder(
       checkoutStore.authToken,
       checkoutStore.checkoutId,
