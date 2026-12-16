@@ -112,6 +112,7 @@ export class JustifiSezzlePaymentMethod {
           checkoutStore.bnplProviderCheckoutUrl = await this.createSezzleOrder();
         } catch (error) {
           this.resolveSezzlePromise?.({ error: { code: SEZZLE_ORDER_CREATE_FAILED, message: error.message, decline_code: '' } });
+          checkout.closeModal();
           return;
         }
         checkout.startCheckout({

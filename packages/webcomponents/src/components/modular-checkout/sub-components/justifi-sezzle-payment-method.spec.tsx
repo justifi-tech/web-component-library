@@ -65,6 +65,7 @@ describe('justifi-sezzle-payment-method', () => {
       handlers: any;
       sezzleButtonElement: HTMLButtonElement;
       startCheckout = jest.fn();
+      closeModal = jest.fn();
       getInstallmentPlan = jest.fn().mockReturnValue(undefined);
       init = jest.fn((handlers) => {
         this.handlers = handlers;
@@ -167,7 +168,7 @@ describe('justifi-sezzle-payment-method', () => {
       ]);
     });
 
-    it('returns sezzle_order_create_failed and does not open the popup when the API returns an error', async () => {
+    it('returns sezzle_order_create_failed and closes the Sezzle popup when the API returns an error', async () => {
       const { instance, checkout } = await setup();
       createSezzleOrder.mockResolvedValue({
         id: 'bnpl_ord_1',
@@ -182,9 +183,10 @@ describe('justifi-sezzle-payment-method', () => {
         error: { code: 'sezzle_order_create_failed', message: 'Sezzle order could not be created', decline_code: '' },
       });
       expect(checkout.startCheckout).not.toHaveBeenCalled();
+      expect(checkout.closeModal).toHaveBeenCalledTimes(1);
     });
 
-    it('returns sezzle_order_create_failed and does not open the popup when the request throws', async () => {
+    it('returns sezzle_order_create_failed and closes the Sezzle popup when the request throws', async () => {
       const { instance, checkout } = await setup();
       createSezzleOrder.mockRejectedValue(new Error('Request failed: 422'));
 
@@ -194,6 +196,7 @@ describe('justifi-sezzle-payment-method', () => {
         error: { code: 'sezzle_order_create_failed', message: 'Request failed: 422', decline_code: '' },
       });
       expect(checkout.startCheckout).not.toHaveBeenCalled();
+      expect(checkout.closeModal).toHaveBeenCalledTimes(1);
     });
   });
 });
