@@ -1,5 +1,12 @@
 # @repo/component-examples
 
+## 1.2.29
+
+### Patch Changes
+
+- Updated dependencies [c651a93]
+  - @justifi/webcomponents@6.18.0
+
 ## 1.2.28
 
 ### Patch Changes

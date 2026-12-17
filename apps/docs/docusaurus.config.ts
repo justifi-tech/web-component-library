@@ -86,7 +86,7 @@ const config: Config = {
           // refuses to perform.
           includeCurrentVersion: true,
           lastVersion: 'current',
-          versions: { current: { label: '6.17', banner: 'none' } },
+          versions: { current: { label: '6.18', banner: 'none' } },
           // Everything in that folder that is not a documentation page.
           // `adr/` is ours: architecture decision records live there and must never
           // become public pages under /web-components/adr/… — see ADR 0001 §5.

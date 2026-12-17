@@ -1,5 +1,12 @@
 # @justifi/webcomponents-docs
 
+## 6.0.0
+
+### Patch Changes
+
+- Updated dependencies [c651a93]
+  - @justifi/webcomponents@6.18.0
+
 ## 5.0.0
 
 ### Minor Changes
