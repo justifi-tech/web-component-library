@@ -196,11 +196,9 @@ export class JustifiModularCheckout {
     checkoutStore.paypalEnabled = checkout.payment_settings?.paypal_payments ?? false;
     checkoutStore.paypalProviderClientId = checkout.paypal?.provider_client_id ?? '';
     checkoutStore.achPaymentsEnabled = achEnabled;
-    checkoutStore.bnplProviderClientId = checkout?.bnpl?.provider_client_id;
-    checkoutStore.bnplProviderMode = checkout?.bnpl?.provider_mode;
-    checkoutStore.bnplProviderApiVersion = checkout?.bnpl?.provider_api_version;
-    checkoutStore.bnplProviderCheckoutUrl =
-      checkout?.bnpl?.provider_checkout_url;
+    checkoutStore.bnplProviderClientId = checkout.bnpl_config?.provider_client_id;
+    checkoutStore.bnplProviderMode = checkout.bnpl_config?.provider_mode;
+    checkoutStore.bnplProviderApiVersion = checkout.bnpl_config?.provider_api_version;
     checkoutStore.paymentCurrency = (
       checkout.payment_currency || checkoutStore.paymentCurrency
     ).toUpperCase();

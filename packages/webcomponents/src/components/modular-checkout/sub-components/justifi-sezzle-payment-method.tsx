@@ -5,6 +5,9 @@ import { checkoutStore } from '../../../store/checkout.store';
 import { StyledHost } from '../../../ui-components';
 import { PAYMENT_METHODS, SelectedPaymentMethod } from '../ModularCheckout';
 import { emitPublic } from '../../../api/emit-public';
+import { CheckoutService } from '../../../api/services/checkout.service';
+
+const SEZZLE_ORDER_CREATE_FAILED = 'sezzle_order_create_failed';
 
 const sezzleLogo = () => (
   <img
@@ -28,6 +31,7 @@ export class JustifiSezzlePaymentMethod {
   @State() installmentPlan: any;
   @State() sezzleCheckout: any;
 
+  private checkoutService = new CheckoutService();
   private scriptRef: HTMLScriptElement;
   private sezzleButtonRef: HTMLButtonElement;
   private resolveSezzlePromise?: (payload: PaymentMethodPayload) => void;
@@ -55,10 +59,27 @@ export class JustifiSezzlePaymentMethod {
     if (!this.sezzleButtonRef) {
       return { error: { code: 'sezzle_not_ready', message: 'Sezzle is not ready yet. Please try again.', decline_code: '' } };
     }
+
     // new promise per attempt so retries after cancel/failure re-open the popup
     const sezzlePromise = new Promise<PaymentMethodPayload>((resolve) => { this.resolveSezzlePromise = resolve; });
     this.sezzleButtonRef.click();
     return sezzlePromise;
+  }
+
+  private async createSezzleOrder(): Promise<string> {
+    const fallback = 'Sezzle order could not be created.';
+    const response = await this.checkoutService.createSezzleOrder(
+      checkoutStore.authToken,
+      checkoutStore.checkoutId,
+    );
+    if (response?.error) {
+      const message = typeof response.error === 'string' ? response.error : response.error.message;
+      throw new Error(message || fallback);
+    }
+    const checkoutUrl = response?.data?.provider_checkout_url;
+    if (!checkoutUrl) throw new Error(fallback);
+
+    return checkoutUrl;
   }
 
   @Method()
@@ -84,8 +105,15 @@ export class JustifiSezzlePaymentMethod {
     });
     checkout.sezzleButtonElement = this.sezzleButtonRef;
     checkout.init({
-      onClick: function (event) {
+      onClick: async (event) => {
         event.preventDefault();
+        try {
+          checkoutStore.bnplProviderCheckoutUrl = await this.createSezzleOrder();
+        } catch (error) {
+          this.resolveSezzlePromise?.({ error: { code: SEZZLE_ORDER_CREATE_FAILED, message: error.message, decline_code: '' } });
+          checkout.closeModal();
+          return;
+        }
         checkout.startCheckout({
           checkout_url: checkoutStore.bnplProviderCheckoutUrl,
         });

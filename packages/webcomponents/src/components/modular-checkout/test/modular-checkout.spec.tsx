@@ -186,6 +186,41 @@ describe('justifi-modular-checkout', () => {
       expect(checkoutStore.checkoutMode).toBeNull();
     });
 
+    it('takes the Sezzle SDK config from bnpl_config', async () => {
+      const getCheckoutSpy = jest.fn(({ onSuccess }: any) => {
+        onSuccess({
+          checkout: {
+            ...mockCheckout,
+            status: ICheckoutStatus.created,
+            bnpl_config: {
+              provider: 'sezzle',
+              provider_client_id: 'sz_pub_config',
+              provider_mode: 'sandbox',
+              provider_api_version: 'v2',
+            },
+          },
+        });
+      });
+      (checkoutActions.makeGetCheckout as jest.Mock).mockReturnValue(getCheckoutSpy);
+
+      const page = await newSpecPage({
+        components: [JustifiModularCheckout],
+        html: `<justifi-modular-checkout auth-token="tok" checkout-id="chk_1"></justifi-modular-checkout>`,
+      });
+
+      await page.waitForChanges();
+
+      expect({
+        clientId: checkoutStore.bnplProviderClientId,
+        mode: checkoutStore.bnplProviderMode,
+        apiVersion: checkoutStore.bnplProviderApiVersion,
+      }).toEqual({
+        clientId: 'sz_pub_config',
+        mode: 'sandbox',
+        apiVersion: 'v2',
+      });
+    });
+
     // Skip: insurance store subscription (insuranceValuesOn) does not trigger reliably in test env
     it.skip('re-fetches checkout when insurance values change', async () => {
       const getCheckoutSpy = jest.fn(({ onSuccess }: any) => {

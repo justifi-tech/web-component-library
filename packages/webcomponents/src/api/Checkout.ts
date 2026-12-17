@@ -3,12 +3,15 @@ import { CurrencyTypes } from './Payment';
 import { formatCurrency } from '../utils/utils';
 import { PAYMENT_METHOD_TYPES } from '../components/modular-checkout/ModularCheckout';
 
-export interface IBnpl {
-  provider: string;
-  provider_client_id: string;
-  provider_mode: string;
+export interface ISezzleOrder {
   provider_checkout_url: string;
   provider_order_id: string;
+}
+
+export interface IBnplConfig {
+  provider: 'sezzle';
+  provider_client_id: string;
+  provider_mode: 'live' | 'sandbox';
   provider_api_version: string;
 }
 
@@ -81,7 +84,7 @@ export interface ICheckout {
     google_payments: boolean;
     paypal_payments: boolean;
   };
-  bnpl?: IBnpl;
+  bnpl_config?: IBnplConfig;
   paypal?: {
     provider_client_id: string;
   };
@@ -119,7 +122,7 @@ export class Checkout implements ICheckout {
     google_payments: boolean;
     paypal_payments: boolean;
   };
-  bnpl?: IBnpl;
+  bnpl_config?: IBnplConfig;
   paypal?: { provider_client_id: string };
   total_amount: number;
   insurance_amount: number;
@@ -146,7 +149,7 @@ export class Checkout implements ICheckout {
     this.payment_methods = data.payment_methods;
     this.payment_method_group_id = data.payment_method_group_id;
     this.payment_settings = data.payment_settings;
-    this.bnpl = data.bnpl;
+    this.bnpl_config = data.bnpl_config;
     this.paypal = data.paypal;
     this.total_amount = data.total_amount;
     this.insurance_amount = data.insurance_amount;

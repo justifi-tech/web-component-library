@@ -2,7 +2,7 @@ export * from './Api';
 export * from './ComponentEvents';
 export * from './ComponentError';
 export {
-  IBnpl,
+  ISezzleOrder,
   Completion,
   ICheckout,
   Checkout,
