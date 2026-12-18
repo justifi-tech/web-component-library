@@ -1,0 +1,139 @@
+---
+id: card-form
+title: Card Form
+description: Card entry sub-component for Modular Checkout layouts with shared validation and token orchestration.
+sidebar_position: 2
+---
+
+import {
+  CodeBlock,
+  PropsMarkdownTable,
+  PartsMarkdownTable,
+  getWebcomponentsVersion,
+  getComponentParts,
+  getPropsFromDocs,
+} from '../../helpers';
+import docsJson from '../../docs.json';
+import componentTreeJson from '../../component-tree.json';
+
+## Overview
+
+Renders a form for collecting credit and debit card details as part of a checkout flow.
+
+This component is **designed to be used within** the `justifi-modular-checkout`. Most of its configuration arrives as shared state through the Stencil Store, managed by the wrapper component, rather than as props on this element. The exception is `mask-card-number` below, which you set on this element.
+
+> **Note:** If you are using the card payment method, you also need to provide billing information. This can be done by using either the `justifi-billing-form-full` component for complete billing address, the `justifi-card-billing-form-simple` component for ZIP code only, or by passing the `billingInformation` object as an argument to the `submitCheckout` method called on the wrapper. The `billingInformation` object can contain all the fields or just the `address_postal_code` field.
+
+**Authorization** and business context are also handled by `justifi-modular-checkout`, which manages authentication tokens and related configuration.
+
+This component exposes **no public methods** and is not intended for standalone use.
+
+### Masking the card number
+
+Set `mask-card-number` to collapse the card number to its last four digits once the field loses focus, with an eye toggle to reveal it again. It defaults to `false`, so existing integrations are unaffected.
+
+```html
+<justifi-modular-checkout auth-token="authToken" checkout-id="ch_123">
+  <justifi-card-form mask-card-number="true" />
+</justifi-modular-checkout>
+```
+
+> **This is a shoulder-surfing deterrent, not a security boundary.** The number is hidden from view, nothing more — it still lives in the hosted field and is still what gets tokenized. Do not present it to merchants as a PCI control.
+
+## Usage
+
+<CodeBlock>{`<!DOCTYPE html>
+<html dir="ltr" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
+  <title>justifi-card-form</title>
+
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@justifi/webcomponents@${getWebcomponentsVersion()}/dist/webcomponents/webcomponents.esm.js"></script>
+
+<script
+  nomodule
+  src="https://cdn.jsdelivr.net/npm/@justifi/webcomponents@${getWebcomponentsVersion()}/dist/webcomponents/webcomponents.js"
+></script>
+
+<style>
+  /** These are the available parts for styling the component. */
+  ::part(skeleton){' '}
+  {
+    // skeleton styles
+  }
+  ::part(label){' '}
+  {
+    // label styles
+  }
+  ::part(input-invalid-and-focused){' '}
+  {
+    // input invalid and focused styles
+  }
+  ::part(input-invalid){' '}
+  {
+    // input invalid styles
+  }
+  ::part(input-focused){' '}
+  {
+    // input focused styles
+  }
+  ::part(input){' '}
+  {
+    // input styles
+  }
+</style>
+
+</head>
+
+<body>
+  <justifi-modular-checkout auth-token="authToken" checkout-id="ch_123">
+    <justifi-card-form />
+    <button id="submit-button">Submit Checkout</button>
+  </justifi-modular-checkout>
+</body>
+
+<script>
+  (function() {
+    const checkoutWrapper = document.querySelector('justifi-modular-checkout');
+    const submitButton = document.querySelector('#submit-button');
+
+    submitButton.addEventListener('click', () => {
+      checkoutWrapper.submitCheckout();
+    });
+
+    checkoutWrapper.addEventListener('justifi-error', (event) => {
+      console.error(event.detail);
+    });
+
+    document.addEventListener('justifi-submit', (event) => {
+      console.log('Checkout completed successfully!', event.detail);
+    });
+  })();
+</script>
+
+</html>`}</CodeBlock>
+
+## Props, Events & Methods
+
+<PropsMarkdownTable props={getPropsFromDocs('justifi-card-form', docsJson)} />
+
+### Events
+
+> **Event names changed.** Every event below also fires under its old, unprefixed
+> name — `justifi-error` also fires as `error-event`, and so on — so an existing
+> integration keeps working untouched. The old names are deprecated and go away in
+> the next major release; new code should listen for the `justifi-` ones.
+
+All submit and error events bubble through the parent `<justifi-modular-checkout>`, so no additional listeners are required on the card form.
+
+## Theming & Layout
+
+- When embedded inside cards, wrap the host element in your layout container and scope typography overrides via the parts listed below.
+
+<PartsMarkdownTable
+  parts={getComponentParts('justifi-card-form', componentTreeJson)}
+/>
+
+- Use the `card-form` CSS part (`::part(card-form)`) to apply box shadows or wrapper padding.
